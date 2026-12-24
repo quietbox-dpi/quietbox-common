@@ -72,7 +72,7 @@ impl Default for Config {
             dns_server: "https://1.1.1.1/dns-query".into(),
             dns_custom: vec![],
             health_site: String::new(),
-            accent: "#80D4C8".into(),
+            accent: "#9BD48A".into(),
             active: String::new(),
             categories: default_categories(),
             profiles: vec![],
