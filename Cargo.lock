@@ -11,7 +11,7 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 [[package]]
 name = "core-engine"
 version = "0.1.0"
-source = "git+https://github.com/quietbox-dpi/quietbox-core#eb6feb85588cb952e042b616c3225966a6788bdc"
+source = "git+https://github.com/quietbox-dpi/quietbox-core#36a2140ecbb46288a074a076c7df41a1eb10082e"
 dependencies = [
  "fastrand",
  "serde",
