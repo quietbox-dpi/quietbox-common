@@ -19,9 +19,6 @@ const BUILT_IN: [(&str, &[&str]); 6] = [
     ("News & Reference", &["amerikaninsesi.com", "wikileaks.org"]),
 ];
 
-/// The sites every version before the categories came with.
-const OLD_DEFAULTS: [&str; 5] = ["discord.com", "roblox.com", "wattpad.com", "itch.io", "newgrounds.com"];
-
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Probe {
     pub domain: String,
@@ -60,9 +57,6 @@ pub struct Config {
     /// `https://host/path`, `tls://host` or a plain IP address.
     pub dns_server: String,
     pub dns_custom: Vec<String>,
-    /// Only read, from files older than the categories.
-    #[serde(skip_serializing)]
-    pub test_domains: Vec<String>,
     /// A blocked site that the last setup opened, for checking whether the bypass works.
     pub health_site: String,
     pub accent: String,
@@ -77,7 +71,6 @@ impl Default for Config {
             enabled: false,
             dns_server: "https://1.1.1.1/dns-query".into(),
             dns_custom: vec![],
-            test_domains: vec![],
             health_site: String::new(),
             accent: "#80D4C8".into(),
             active: String::new(),
@@ -91,15 +84,7 @@ impl Config {
     /// A missing file gives the defaults; a broken one is an error so it is not overwritten.
     pub fn load(path: &Path) -> io::Result<Self> {
         match std::fs::read_to_string(path) {
-            Ok(s) => {
-                let mut c: Self = toml::from_str(&s).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e.message().to_string()))?;
-                for d in std::mem::take(&mut c.test_domains) {
-                    if !OLD_DEFAULTS.contains(&&*d) {
-                        c.add_probe(d);
-                    }
-                }
-                Ok(c)
-            }
+            Ok(s) => toml::from_str(&s).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e.message().to_string())),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Self::default()),
             Err(e) => Err(e),
         }
@@ -172,11 +157,6 @@ mod tests {
         let p = Profile { name: "a".into(), strategy: "--split-pos=2".parse().unwrap(), domains: vec!["discord.com".into()] };
         let c = Config { active: "a".into(), profiles: vec![p], ..Default::default() };
         let path = std::env::temp_dir().join(format!("quietbox-test-{}/c.toml", std::process::id()));
-        c.save(&path).unwrap();
-        assert_eq!(Config::load(&path).unwrap(), c);
-        std::fs::write(&path, "test_domains = ['discord.com', 'itch.io', 'airalo.com', 'mine.org']").unwrap();
-        let c = Config::load(&path).unwrap();
-        assert_eq!(c.categories.last().unwrap().probes, [Probe { domain: "mine.org".into(), enabled: true }]);
         c.save(&path).unwrap();
         assert_eq!(Config::load(&path).unwrap(), c);
         std::fs::write(&path, "enabled = 5").unwrap();

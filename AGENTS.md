@@ -15,6 +15,5 @@
 
 - Do not run `cargo fmt`: the code does not follow rustfmt.
 - Users' configs store the whole category list, so changed defaults only reach new configs. Do not assume that editing them updates existing users.
-- `itch.io` in `OLD_DEFAULTS` is not a probe site. It is there so that old configs do not turn it into a custom site.
 - The desktop app maps category names to Turkish in its `turkish.rs`. Its tests fail until a new or renamed category is added there.
 - Older installed background services read the same config file, so keep existing keys and their meaning.
