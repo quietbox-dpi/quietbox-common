@@ -1,0 +1,10 @@
+[package]
+name = "quietbox-common"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# For `Profile` and `Strategy`, which the configuration stores.
+core-engine = { git = "https://github.com/quietbox-dpi/quietbox-core" }
+serde = { version = "1", features = ["derive"] }
+toml = "1.2"
