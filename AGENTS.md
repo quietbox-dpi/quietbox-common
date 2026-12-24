@@ -6,6 +6,7 @@
 
 # Conventions
 
+- Commits: use Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `style:`, `test:`) with an imperative, lowercase subject, e.g. `feat: add category-based blockcheck probes` or `refactor: extract shared config to quietbox-common`.
 - Shared by the desktop app and future Android/iOS apps. `load` and `save` always take a path from the caller; never hardcode an OS config path.
 - Default probe sites are strictly SFW and must be listed as blocked on https://ifade.org.tr/kacgundur/?lang=tr. Never add NSFW domains or sites that are not blocked (such as `itch.io`).
 - Names and messages stay in English. The apps translate them.
