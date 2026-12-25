@@ -11,7 +11,7 @@ pub const CUSTOM: &str = "Custom sites";
 
 /// Safe-for-work sites blocked in Turkey, according to EngelliWeb: https://ifade.org.tr/kacgundur/?lang=tr
 const BUILT_IN: [(&str, &[&str]); 6] = [
-    ("Gaming & Community", &["discord.com", "roblox.com", "wattpad.com", "newgrounds.com", "arkadium.com", "imvu.com"]),
+    ("Gaming & Community", &["discord.com", "roblox.com", "wattpad.com", "arkadium.com", "imvu.com"]),
     ("Developer, Links & Hosting", &["pastebin.com", "rentry.co", "pages.dev", "bitly.com", "cutt.ly", "beacons.ai", "bento.me"]),
     ("eSIM Stores", &["airalo.com", "holafly.com", "saily.com", "esim.io"]),
     ("Radio, Audio & Media", &["tunein.com", "radio.garden", "iheart.com", "shoutcast.com", "laut.fm", "issuu.com", "smashwords.com"]),
@@ -169,7 +169,7 @@ mod tests {
     #[test]
     fn probes_only_what_is_on() {
         let mut c = Config::default();
-        assert_eq!(c.probe_domains().len(), 31);
+        assert_eq!(c.probe_domains().len(), 30);
         c.toggle_category(0);
         for i in [1, 3, 4] {
             c.toggle_category(i);
