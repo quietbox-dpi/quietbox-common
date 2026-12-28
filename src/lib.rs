@@ -3,8 +3,9 @@
 #![forbid(unsafe_code)]
 
 use core_engine::config::Profile;
+use core_engine::net::UdpCheck;
 use serde::{Deserialize, Serialize};
-use std::{io, path::Path};
+use std::{collections::HashSet, io, path::Path};
 
 /// Holds the sites the user adds.
 pub const CUSTOM: &str = "Custom sites";
@@ -18,6 +19,64 @@ const BUILT_IN: [(&str, &[&str]); 6] = [
     ("Sports & Tickets", &["onefootball.com", "si.com", "nbcsports.com", "talksport.com", "viagogo.com"]),
     ("News & Reference", &["amerikaninsesi.com", "wikileaks.org"]),
 ];
+
+/// What an app needs besides its main site: a strategy that only opens `roblox.com` still leaves games without
+/// assets. Not in the config, so that changes reach existing users.
+const RELATED: [(&str, &[&str]); 2] = [
+    ("discord.com", &["gateway.discord.gg", "cdn.discordapp.com", "media.discordapp.net", "images-ext-1.discordapp.net", "updates.discord.com"]),
+    ("roblox.com", &[
+        "www.roblox.com", "apis.roblox.com", "gamejoin.roblox.com", "clientsettingscdn.roblox.com", "assetdelivery.roblox.com",
+        "setup.rbxcdn.com", "tr.rbxcdn.com", "c0.rbxcdn.com",
+    ]),
+];
+
+/// Discord's IP discovery request, with which a call starts and which DPI looks for.
+const DISCOVERY: [u8; 74] = {
+    let mut d = [0; 74];
+    (d[1], d[3], d[7]) = (1, 70, 1);
+    d
+};
+
+// shortcut: fixed addresses, as neither has a DNS name; one that answers is enough. Replace them when they retire, or
+// read Discord's from https://latency.discord.media/rtc
+const UDP: [UdpCheck; 2] = [
+    // voice servers
+    UdpCheck {
+        site: "discord.com",
+        servers: &[([104, 29, 154, 106], 19302), ([104, 29, 146, 89], 19302), ([104, 29, 148, 30], 19302), ([104, 29, 148, 108], 19302)],
+        request: &DISCOVERY,
+        answer: &[0, 2, 0, 70],
+    },
+    // the network the game servers are in: a STUN binding request
+    UdpCheck {
+        site: "roblox.com",
+        servers: &[([128, 116, 21, 67], 3478), ([128, 116, 44, 71], 3478), ([128, 116, 13, 66], 3478), ([128, 116, 50, 92], 3478)],
+        request: b"\x00\x01\x00\x00\x21\x12\xA4\x42quietbox-dpi",
+        answer: &[1, 1],
+    },
+];
+
+pub fn udp_checks(sites: &[String]) -> impl Iterator<Item = &'static UdpCheck> {
+    const { &UDP }.iter().filter(|c| sites.iter().any(|s| s == c.site))
+}
+
+/// `site`, then the other hosts its app needs.
+fn hosts_of(site: &str) -> impl Iterator<Item = &str> {
+    let related = RELATED.iter().find(|r| r.0 == site).map_or(&[][..], |r| r.1);
+    std::iter::once(site).chain(related.iter().copied())
+}
+
+/// The hosts to find a strategy for.
+pub fn scan_hosts(sites: &[String]) -> Vec<String> {
+    let mut seen = HashSet::new();
+    sites.iter().flat_map(|s| hosts_of(s)).filter(|h| seen.insert(*h)).map(String::from).collect()
+}
+
+/// Turns the results of `scan_hosts` into one per site: that of its worst host, for which `rank` is highest.
+pub fn by_site<S: Copy>(sites: &[String], hosts: &[(String, S)], rank: impl Fn(S) -> u8) -> Vec<(String, S)> {
+    let worst = |s: &String| hosts_of(s).filter_map(|h| hosts.iter().find(|r| r.0 == h)).map(|r| r.1).max_by_key(|r| rank(*r));
+    sites.iter().filter_map(|s| Some((s.clone(), worst(s)?))).collect()
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Probe {
@@ -59,6 +118,8 @@ pub struct Config {
     pub dns_custom: Vec<String>,
     /// A blocked site that the last setup opened, for checking whether the bypass works.
     pub health_site: String,
+    /// TTL of the decoys before UDP traffic, as found by the setup.
+    pub udp_ttl: u8,
     pub accent: String,
     pub active: String,
     pub categories: Vec<Category>,
@@ -72,6 +133,7 @@ impl Default for Config {
             dns_server: "https://1.1.1.1/dns-query".into(),
             dns_custom: vec![],
             health_site: String::new(),
+            udp_ttl: 5,
             accent: "#9BD48A".into(),
             active: String::new(),
             categories: default_categories(),
@@ -99,7 +161,8 @@ impl Config {
         std::fs::rename(tmp, path)
     }
 
-    /// The domains to test.
+    /// The sites to test, as listed. Compare DNS servers with these, not with their `scan_hosts`: hosts of one
+    /// site share addresses, which looks like a poisoned answer.
     pub fn probe_domains(&self) -> Vec<String> {
         self.categories.iter().flat_map(Category::active).cloned().collect()
     }
@@ -164,6 +227,33 @@ mod tests {
         std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
         assert_eq!(clean_domain(" https://*.Itch.io/x").unwrap(), "itch.io");
         assert!(clean_domain("a b.com").is_none() && clean_domain("localhost").is_none());
+    }
+
+    #[test]
+    fn scans_what_the_apps_need() {
+        let mut c = Config::default();
+        assert!(RELATED.iter().all(|r| c.probe_domains().iter().any(|d| d == r.0) && r.1.iter().all(|h| clean_domain(h).as_deref() == Some(*h))));
+        assert_eq!(scan_hosts(&c.probe_domains())[..2], ["discord.com", "gateway.discord.gg"]);
+        assert_eq!(scan_hosts(&c.probe_domains()).len(), 30 + 13);
+        c.add_probe("cdn.discordapp.com".into()); // already covered
+        assert_eq!(scan_hosts(&c.probe_domains()).len(), 30 + 13);
+        c.toggle_probe("roblox.com");
+        assert!(!scan_hosts(&c.probe_domains()).iter().any(|d| d.contains("roblox") || d.contains("rbxcdn")));
+    }
+
+    #[test]
+    fn udp_checks_follow_the_sites() {
+        let sites = |s: &[String]| udp_checks(s).map(|c| c.site).collect::<Vec<_>>();
+        assert_eq!(sites(&Config::default().probe_domains()), ["discord.com", "roblox.com"]);
+        assert_eq!(sites(&["roblox.com".into()]), ["roblox.com"]);
+        assert_eq!(UDP[1].request.len(), 20); // a STUN header
+    }
+
+    #[test]
+    fn a_site_is_as_good_as_its_worst_host() {
+        let sites = ["roblox.com", "saily.com", "esim.io"].map(String::from);
+        let hosts = [("roblox.com", 0), ("saily.com", 1), ("c0.rbxcdn.com", 2), ("tr.rbxcdn.com", 1)].map(|(h, r)| (h.to_string(), r));
+        assert_eq!(by_site(&sites, &hosts, |r| r), [("roblox.com".to_string(), 2), ("saily.com".to_string(), 1)]);
     }
 
     #[test]
