@@ -1,0 +1,47 @@
+# Sites blocked in Turkey, which the setup tests strategies on.
+# Source: https://ifade.org.tr/kacgundur/?lang=tr (safe-for-work ones only)
+# To add one, put it in a category and push. A new category also needs a Turkish name in the apps.
+
+[[category]]
+name = "Gaming & Community"
+sites = ["discord.com", "roblox.com", "wattpad.com", "arkadium.com", "imvu.com"]
+
+[[category]]
+name = "Developer, Links & Hosting"
+sites = ["pastebin.com", "rentry.co", "pages.dev", "bitly.com", "cutt.ly", "beacons.ai", "bento.me", "gofile.io", "atom.com"]
+
+[[category]]
+name = "eSIM Stores"
+sites = ["airalo.com", "holafly.com", "saily.com", "esim.io"]
+
+[[category]]
+name = "Radio, Audio & Media"
+sites = ["tunein.com", "radio.garden", "iheart.com", "shoutcast.com", "laut.fm", "issuu.com", "smashwords.com", "audiomack.com", "nfb.ca"]
+
+[[category]]
+name = "Sports & Tickets"
+sites = ["onefootball.com", "si.com", "nbcsports.com", "talksport.com", "viagogo.com"]
+
+[[category]]
+name = "News & Reference"
+sites = ["amerikaninsesi.com", "wikileaks.org", "t24.com.tr"]
+
+# Other hosts an app needs: a strategy that only opens roblox.com leaves games without assets.
+[hosts]
+"arkadium.com" = ["www.arkadium.com", "arenacloud.cdn.arkadiumhosted.com", "eagle-user-api-prod.arkadiumhosted.com"]
+"discord.com" = ["gateway.discord.gg", "cdn.discordapp.com", "media.discordapp.net", "images-ext-1.discordapp.net", "updates.discord.com"]
+"roblox.com" = [
+    "www.roblox.com", "apis.roblox.com", "gamejoin.roblox.com", "clientsettingscdn.roblox.com", "assetdelivery.roblox.com",
+    "setup.rbxcdn.com", "tr.rbxcdn.com", "c0.rbxcdn.com",
+]
+
+# UDP servers for voice and games. They have no DNS names; one that answers is enough. Replace them when they retire.
+[[udp]]
+site = "discord.com" # voice servers, see https://latency.discord.media/rtc
+protocol = "discord"
+servers = ["104.29.154.106:19302", "104.29.146.89:19302", "104.29.148.30:19302", "104.29.148.108:19302"]
+
+[[udp]]
+site = "roblox.com"
+protocol = "stun"
+servers = ["128.116.21.67:3478", "128.116.44.71:3478", "128.116.13.66:3478", "128.116.50.92:3478"]
