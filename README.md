@@ -5,7 +5,8 @@ only file to edit. `src/lib.rs` just hands it to
 [quietbox-core](https://github.com/quietbox-dpi/quietbox-core).
 
 - Only safe-for-work sites that [EngelliWeb](https://ifade.org.tr/kacgundur/?lang=tr) lists as blocked.
-- New sites also reach people who already have a configuration, with the next app release.
+- Only what many people need: every site makes the setup slower.
+- Changes also reach people who already have a configuration, with the next app release. Sites they added stay.
 - A new category needs a Turkish name in the apps.
 
 `cargo test` checks the file.

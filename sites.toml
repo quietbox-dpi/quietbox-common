@@ -1,54 +1,17 @@
 # Sites blocked in Turkey, which the setup tests strategies on.
 # Source: https://ifade.org.tr/kacgundur/?lang=tr and https://ifade.org.tr/engelliweb/ (safe-for-work ones only)
-# To add one, put it in a category and push. A new category also needs a Turkish name in the apps.
+# Few and important ones, as the setup tests strategies on each of them. To add one, put it in a category and push. A new category also needs a Turkish name in the apps.
 
 [[category]]
 name = "Gaming & Community"
-sites = [
-    "discord.com", "roblox.com", "wattpad.com", "arkadium.com", "imvu.com", "porofessor.gg", "sangal.gg",
-    "newgrounds.com", "tagged.com", "tango.me", "bigo.tv", "liveme.com",
-]
+sites = ["discord.com", "roblox.com", "wattpad.com"]
 
 [[category]]
 name = "Developer, Links & Hosting"
-sites = [
-    "pastebin.com", "rentry.co", "pages.dev", "bitly.com", "cutt.ly", "beacons.ai", "bento.me", "gofile.io",
-    "atom.com", "duckdns.org", "www.namesilo.com", "tr.semrush.com", "r10.net", "wmaraci.com",
-    "webmasterforum.com.tr", "bitcointalk.org",
-]
-
-[[category]]
-name = "eSIM Stores"
-sites = [
-    "airalo.com", "holafly.com", "saily.com", "esim.io", "esims.io", "getnomad.app", "mobimatter.com",
-    "ubigi.com", "yesim.app",
-]
-
-[[category]]
-name = "Radio, Audio & Media"
-sites = [
-    "tunein.com", "radio.garden", "iheart.com", "shoutcast.com", "laut.fm", "issuu.com", "smashwords.com",
-    "audiomack.com", "nfb.ca", "ra.co", "justwatch.com", "lyngsat.com", "readawrite.com",
-]
-
-[[category]]
-name = "Sports & Tickets"
-sites = [
-    "onefootball.com", "si.com", "nbcsports.com", "talksport.com", "viagogo.com", "biletwise.com",
-    "seatpin.com", "ticketbix.com",
-]
-
-[[category]]
-name = "News & Reference"
-sites = [
-    "amerikaninsesi.com", "wikileaks.org", "t24.com.tr", "archive.ph", "eksisozluk1923.com",
-    "xcancel.com", "medyaradar.com", "airporthaber.com", "havadiskibris.com", "gidadedektifi.com",
-    "faladdin.com",
-]
+sites = ["pastebin.com", "rentry.co", "gofile.io"]
 
 # Other hosts an app needs: a strategy that only opens roblox.com leaves games without assets.
 [hosts]
-"arkadium.com" = ["www.arkadium.com", "arenacloud.cdn.arkadiumhosted.com", "eagle-user-api-prod.arkadiumhosted.com"]
 "discord.com" = ["gateway.discord.gg", "cdn.discordapp.com", "media.discordapp.net", "images-ext-1.discordapp.net", "updates.discord.com"]
 "roblox.com" = [
     "www.roblox.com", "apis.roblox.com", "gamejoin.roblox.com", "clientsettingscdn.roblox.com", "assetdelivery.roblox.com",
