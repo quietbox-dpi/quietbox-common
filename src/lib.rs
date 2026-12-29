@@ -22,7 +22,8 @@ const BUILT_IN: [(&str, &[&str]); 6] = [
 
 /// What an app needs besides its main site: a strategy that only opens `roblox.com` still leaves games without
 /// assets. Not in the config, so that changes reach existing users.
-const RELATED: [(&str, &[&str]); 2] = [
+const RELATED: [(&str, &[&str]); 3] = [
+    ("arkadium.com", &["www.arkadium.com", "arenacloud.cdn.arkadiumhosted.com", "eagle-user-api-prod.arkadiumhosted.com"]),
     ("discord.com", &["gateway.discord.gg", "cdn.discordapp.com", "media.discordapp.net", "images-ext-1.discordapp.net", "updates.discord.com"]),
     ("roblox.com", &[
         "www.roblox.com", "apis.roblox.com", "gamejoin.roblox.com", "clientsettingscdn.roblox.com", "assetdelivery.roblox.com",
@@ -234,9 +235,9 @@ mod tests {
         let mut c = Config::default();
         assert!(RELATED.iter().all(|r| c.probe_domains().iter().any(|d| d == r.0) && r.1.iter().all(|h| clean_domain(h).as_deref() == Some(*h))));
         assert_eq!(scan_hosts(&c.probe_domains())[..2], ["discord.com", "gateway.discord.gg"]);
-        assert_eq!(scan_hosts(&c.probe_domains()).len(), 30 + 13);
+        assert_eq!(scan_hosts(&c.probe_domains()).len(), 30 + 16);
         c.add_probe("cdn.discordapp.com".into()); // already covered
-        assert_eq!(scan_hosts(&c.probe_domains()).len(), 30 + 13);
+        assert_eq!(scan_hosts(&c.probe_domains()).len(), 30 + 16);
         c.toggle_probe("roblox.com");
         assert!(!scan_hosts(&c.probe_domains()).iter().any(|d| d.contains("roblox") || d.contains("rbxcdn")));
     }
