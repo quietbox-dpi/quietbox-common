@@ -1,4 +1,4 @@
 - Data only: edit `sites.toml`, keep code out of this repo. Check with `cargo test`.
 - Sites are strictly SFW and must be listed as blocked on https://ifade.org.tr/kacgundur/?lang=tr.
-- A new or renamed category needs a Turkish name in the desktop, Android and iOS apps.
+- A new or renamed category needs a Turkish and a Russian name in the desktop, Android and iOS apps.
 - Conventional Commits. Do not run `cargo fmt`.
