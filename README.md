@@ -1,5 +1,7 @@
 # quietbox-common
 
+English · [Türkçe](README.tr.md) · [Русский](README.ru.md)
+
 The blocked sites that quietbox tests strategies on, in [`sites.toml`](sites.toml). That is the
 only file to edit. `src/lib.rs` just hands it to
 [quietbox-core](https://github.com/quietbox-dpi/quietbox-core).
